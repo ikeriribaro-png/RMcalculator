@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bench Press PR Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .animate-fade-in { animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen p-4 md:p-8">
+
+    <div class="max-w-md mx-auto space-y-6">
+        <!-- Header -->
+        <header class="text-center space-y-2 py-4">
+            <div class="inline-block p-3 bg-red-600 rounded-2xl mb-2 shadow-lg shadow-red-900/20">
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-white"><path d="M18 12h-5"/><path d="M13 19h6"/><path d="M13 5h6"/><path d="M11 12H3"/><path d="M3 19h6"/><path d="M3 5h6"/><path d="M21 5v14a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-3"/><path d="M21 12h-8"/><path d="M11 5v3a2 2 0 0 1-2 2H3"/></svg>
+            </div>
+            <h1 class="text-3xl font-black uppercase tracking-tighter italic">Bench Press PR</h1>
+            <p class="text-slate-400 text-sm">Cálculo de fuerza máxima y zonas de carga.</p>
+        </header>
+
+        <!-- Input Card -->
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl">
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1 ml-1">Peso Levantado (kg)</label>
+                    <input
+                        type="number"
+                        id="weightInput"
+                        placeholder="Ej: 100"
+                        class="w-full bg-slate-800 border-none rounded-2xl p-4 text-xl focus:ring-2 focus:ring-red-600 transition-all outline-none"
+                    />
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1 ml-1">Repeticiones</label>
+                    <input
+                        type="number"
+                        id="repsInput"
+                        placeholder="Ej: 5"
+                        class="w-full bg-slate-800 border-none rounded-2xl p-4 text-xl focus:ring-2 focus:ring-red-600 transition-all outline-none"
+                    />
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section (Hidden by default) -->
+        <div id="resultsContainer" class="hidden animate-fade-in space-y-4">
+            <div class="bg-red-600 rounded-3xl p-8 text-center shadow-lg shadow-red-900/20">
+                <span class="text-xs font-bold uppercase opacity-80 tracking-widest">Tu 1RM Estimado</span>
+                <div class="text-6xl font-black mt-2 mb-1"><span id="oneRMValue">0</span><span class="text-2xl ml-1">kg</span></div>
+                <div class="flex justify-center gap-4 text-xs opacity-70 font-medium">
+                    <span id="epleyValue">Epley: 0kg</span>
+                    <span id="brzyckiValue">Brzycki: 0kg</span>
+                </div>
+            </div>
+
+            <!-- Brutal Honesty Toggle -->
+            <button 
+                onclick="toggleMirror()"
+                class="w-full py-3 px-4 bg-slate-800 hover:bg-slate-700 rounded-2xl flex items-center justify-between transition-colors group"
+            >
+                <div class="flex items-center gap-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-red-500"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    <span class="text-sm font-bold uppercase tracking-tight">Análisis Sin Filtro</span>
+                </div>
+                <svg id="mirrorArrow" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="transition-transform"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+
+            <div id="mirrorText" class="hidden bg-slate-800/50 border border-slate-700 rounded-2xl p-4 italic text-sm text-slate-300">
+                <!-- Text injected via JS -->
+            </div>
+
+            <!-- Percentages Table -->
+            <div class="bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden">
+                <div class="p-4 border-b border-slate-800 bg-slate-800/30 flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-red-500"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                    <h3 class="text-xs font-bold uppercase tracking-wider">Zonas de Entrenamiento</h3>
+                </div>
+                <div id="percentagesTable" class="divide-y divide-slate-800">
+                    <!-- Rows injected via JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Placeholder when no data -->
+        <div id="placeholder" class="text-center py-12 border-2 border-dashed border-slate-800 rounded-3xl opacity-50">
+            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mx-auto mb-2 opacity-20"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <p class="text-sm">Introduce peso y repeticiones para proyectar tu fuerza.</p>
+        </div>
+
+        <footer class="text-center text-[10px] text-slate-600 uppercase tracking-[0.2em] pt-4">
+            Basado en fórmulas de Epley & Brzycki • 2026
+        </footer>
+    </div>
+
+    <script>
+        const weightInput = document.getElementById('weightInput');
+        const repsInput = document.getElementById('repsInput');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const placeholder = document.getElementById('placeholder');
+        const oneRMValue = document.getElementById('oneRMValue');
+        const epleyValue = document.getElementById('epleyValue');
+        const brzyckiValue = document.getElementById('brzyckiValue');
+        const mirrorText = document.getElementById('mirrorText');
+        const percentagesTable = document.getElementById('percentagesTable');
+        const mirrorArrow = document.getElementById('mirrorArrow');
+
+        let isMirrorOpen = false;
+
+        function getBrutalHonesty(reps) {
+            const r = parseInt(reps);
+            if (r === 1) return "Un verdadero guerrero. Datos reales, sin estimaciones. Ahora ve por 2.5kg más.";
+            if (r > 1 && r <= 5) return "Rango de fuerza sólido. Estas estimaciones son bastante fiables.";
+            if (r > 5 && r <= 10) return "Hipertrofia. Útil, pero tu 1RM real podría ser menor debido a la fatiga acumulada.";
+            if (r > 10 && r <= 15) return "Estás rozando el cardio. Calcula tu 1RM con menos repeticiones si quieres precisión real.";
+            return "¿Por qué estás haciendo tantas repeticiones? Si puedes hacer más de 15, el peso es insignificante para calcular fuerza máxima.";
+        }
+
+        function calculate() {
+            const w = parseFloat(weightInput.value);
+            const r = parseInt(repsInput.value);
+
+            if (!w || !r || r <= 0) {
+                resultsContainer.classList.add('hidden');
+                placeholder.classList.remove('hidden');
+                return;
+            }
+
+            resultsContainer.classList.remove('hidden');
+            placeholder.classList.add('hidden');
+
+            // Formulas
+            const epley = w * (1 + r / 30);
+            const brzycki = w * (36 / (37 - r));
+            const estimated1RM = (epley + brzycki) / 2;
+
+            // Update UI
+            oneRMValue.innerText = Math.round(estimated1RM);
+            epleyValue.innerText = `Epley: ${Math.round(epley)}kg`;
+            brzyckiValue.innerText = `Brzycki: ${Math.round(brzycki)}kg`;
+            mirrorText.innerText = `"${getBrutalHonesty(r)}"`;
+
+            // Percentages Table
+            const rows = [
+                { pct: 95, reps: 2 },
+                { pct: 90, reps: 3 },
+                { pct: 85, reps: 5 },
+                { pct: 80, reps: 8 },
+                { pct: 75, reps: 10 },
+                { pct: 70, reps: 12 },
+            ];
+
+            percentagesTable.innerHTML = rows.map(item => `
+                <div class="flex justify-between items-center p-4 hover:bg-slate-800/30 transition-colors">
+                    <div class="flex items-center gap-3">
+                        <span class="w-10 text-xs font-bold text-slate-500">${item.pct}%</span>
+                        <span class="text-sm text-slate-400">~${item.reps} reps</span>
+                    </div>
+                    <span class="font-bold text-lg">${(estimated1RM * (item.pct / 100)).toFixed(1)} kg</span>
+                </div>
+            `).join('');
+        }
+
+        function toggleMirror() {
+            isMirrorOpen = !isMirrorOpen;
+            mirrorText.classList.toggle('hidden', !isMirrorOpen);
+            mirrorArrow.style.transform = isMirrorOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+        }
+
+        weightInput.addEventListener('input', calculate);
+        repsInput.addEventListener('input', calculate);
+    </script>
+</body>
+</html>
