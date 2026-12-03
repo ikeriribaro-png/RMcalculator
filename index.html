@@ -1,108 +1,82 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bench Press PR Calculator</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Inter', sans-serif; }
-        .animate-fade-in { animation: fadeIn 0.5s ease-out; }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        input::-webkit-outer-spin-button,
-        input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#131313">
+  <meta name="description" content="Estima tu 1RM en press banca y consulta tus zonas de carga.">
+  <title>Bench Press PR · Calculadora de banca</title>
+  <link rel="stylesheet" href="style.css">
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen p-4 md:p-8">
+<body>
+  <main class="shell">
+    <header class="masthead">
+      <div class="brandline">
+        <svg aria-hidden="true" viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <path d="M2 12h28M6 7v10M11 4v16M21 4v16M26 7v10"/>
+        </svg>
+        <span>Calculadora de fuerza</span>
+      </div>
+      <h1>BENCH PRESS<span> PR</span></h1>
+      <p>De una serie a tu 1RM estimado.</p>
+    </header>
 
-    <div class="max-w-md mx-auto space-y-6">
-        <!-- Header -->
-        <header class="text-center space-y-2 py-4">
-            <div class="inline-block p-3 bg-red-600 rounded-2xl mb-2 shadow-lg shadow-red-900/20">
-                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-white"><path d="M18 12h-5"/><path d="M13 19h6"/><path d="M13 5h6"/><path d="M11 12H3"/><path d="M3 19h6"/><path d="M3 5h6"/><path d="M21 5v14a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-3"/><path d="M21 12h-8"/><path d="M11 5v3a2 2 0 0 1-2 2H3"/></svg>
-            </div>
-            <h1 class="text-3xl font-black uppercase tracking-tighter italic">Bench Press PR</h1>
-            <p class="text-slate-400 text-sm">Cálculo de fuerza máxima y zonas de carga.</p>
-        </header>
+    <div class="workspace">
+      <section class="panel input-panel" aria-labelledby="inputsTitle">
+        <div class="section-head">
+          <span class="kicker" aria-hidden="true">01</span>
+          <h2 id="inputsTitle">Tu serie</h2>
+        </div>
+        <div class="fields">
+          <label for="weightInput">
+            <span>Peso levantado</span>
+            <span class="field"><input type="number" id="weightInput" inputmode="decimal" step="any" placeholder="80"><span aria-hidden="true">kg</span></span>
+          </label>
+          <label for="repsInput">
+            <span>Repeticiones</span>
+            <span class="field"><input type="number" id="repsInput" inputmode="numeric" step="1" placeholder="5"><span aria-hidden="true">reps</span></span>
+          </label>
+        </div>
+        <p class="hint">El resultado se actualiza al escribir.</p>
+      </section>
 
-        <!-- Input Card -->
-        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl">
-            <div class="space-y-4">
-                <div>
-                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1 ml-1">Peso Levantado (kg)</label>
-                    <input
-                        type="number"
-                        id="weightInput"
-                        placeholder="Ej: 100"
-                        class="w-full bg-slate-800 border-none rounded-2xl p-4 text-xl focus:ring-2 focus:ring-red-600 transition-all outline-none"
-                    />
-                </div>
-                <div>
-                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1 ml-1">Repeticiones</label>
-                    <input
-                        type="number"
-                        id="repsInput"
-                        placeholder="Ej: 5"
-                        class="w-full bg-slate-800 border-none rounded-2xl p-4 text-xl focus:ring-2 focus:ring-red-600 transition-all outline-none"
-                    />
-                </div>
-            </div>
+      <section class="panel empty" id="placeholder" aria-label="Resultado pendiente">
+        <span class="kicker" aria-hidden="true">02 / Resultado</span>
+        <p class="empty-value" aria-hidden="true">— <span>kg</span></p>
+        <p>Introduce el peso y las repeticiones para estimar tu 1RM.</p>
+      </section>
+
+      <section id="resultsContainer" class="results hidden" aria-label="Resultados">
+        <div class="estimate" aria-live="polite">
+          <p class="kicker">02 / Tu 1RM estimado</p>
+          <p class="estimate-value"><span id="oneRMValue">0</span><span class="estimate-unit">kg</span></p>
+          <div class="formula-values">
+            <span id="epleyValue">Epley: 0kg</span>
+            <span id="brzyckiValue">Brzycki: 0kg</span>
+          </div>
         </div>
 
-        <!-- Results Section (Hidden by default) -->
-        <div id="resultsContainer" class="hidden animate-fade-in space-y-4">
-            <div class="bg-red-600 rounded-3xl p-8 text-center shadow-lg shadow-red-900/20">
-                <span class="text-xs font-bold uppercase opacity-80 tracking-widest">Tu 1RM Estimado</span>
-                <div class="text-6xl font-black mt-2 mb-1"><span id="oneRMValue">0</span><span class="text-2xl ml-1">kg</span></div>
-                <div class="flex justify-center gap-4 text-xs opacity-70 font-medium">
-                    <span id="epleyValue">Epley: 0kg</span>
-                    <span id="brzyckiValue">Brzycki: 0kg</span>
-                </div>
-            </div>
+        <section class="panel zones" aria-labelledby="zonesTitle">
+          <div class="section-head">
+            <span class="kicker" aria-hidden="true">03</span>
+            <h2 id="zonesTitle">Zonas de carga</h2>
+          </div>
+          <p class="hint">Porcentaje de tu 1RM y peso orientativo.</p>
+          <div id="percentagesTable"></div>
+        </section>
 
-            <!-- Brutal Honesty Toggle -->
-            <button 
-                onclick="toggleMirror()"
-                class="w-full py-3 px-4 bg-slate-800 hover:bg-slate-700 rounded-2xl flex items-center justify-between transition-colors group"
-            >
-                <div class="flex items-center gap-3">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-red-500"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                    <span class="text-sm font-bold uppercase tracking-tight">Análisis Sin Filtro</span>
-                </div>
-                <svg id="mirrorArrow" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="transition-transform"><polyline points="6 9 12 15 18 9"/></svg>
-            </button>
-
-            <div id="mirrorText" class="hidden bg-slate-800/50 border border-slate-700 rounded-2xl p-4 italic text-sm text-slate-300">
-                <!-- Text injected via JS -->
-            </div>
-
-            <!-- Percentages Table -->
-            <div class="bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden">
-                <div class="p-4 border-b border-slate-800 bg-slate-800/30 flex items-center gap-2">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-red-500"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
-                    <h3 class="text-xs font-bold uppercase tracking-wider">Zonas de Entrenamiento</h3>
-                </div>
-                <div id="percentagesTable" class="divide-y divide-slate-800">
-                    <!-- Rows injected via JS -->
-                </div>
-            </div>
+        <div class="panel mirror">
+          <button type="button" class="mirror-button" id="mirrorButton" onclick="toggleMirror()" aria-controls="mirrorText" aria-expanded="false">
+            <span>Análisis sin filtro</span>
+            <svg id="mirrorArrow" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <p id="mirrorText" class="mirror-text hidden"></p>
         </div>
-
-        <!-- Placeholder when no data -->
-        <div id="placeholder" class="text-center py-12 border-2 border-dashed border-slate-800 rounded-3xl opacity-50">
-            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mx-auto mb-2 opacity-20"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-            <p class="text-sm">Introduce peso y repeticiones para proyectar tu fuerza.</p>
-        </div>
-
-        <footer class="text-center text-[10px] text-slate-600 uppercase tracking-[0.2em] pt-4">
-            Basado en fórmulas de Epley & Brzycki • 2026
-        </footer>
+      </section>
     </div>
 
+    <footer>Estimación con las fórmulas de Epley y Brzycki.</footer>
+  </main>
     <script>
         const weightInput = document.getElementById('weightInput');
         const repsInput = document.getElementById('repsInput');
@@ -161,12 +135,12 @@
             ];
 
             percentagesTable.innerHTML = rows.map(item => `
-                <div class="flex justify-between items-center p-4 hover:bg-slate-800/30 transition-colors">
-                    <div class="flex items-center gap-3">
-                        <span class="w-10 text-xs font-bold text-slate-500">${item.pct}%</span>
-                        <span class="text-sm text-slate-400">~${item.reps} reps</span>
+                <div style="--load: ${item.pct}%">
+                    <div>
+                        <span>${item.pct}%</span>
+                        <span>~${item.reps} reps</span>
                     </div>
-                    <span class="font-bold text-lg">${(estimated1RM * (item.pct / 100)).toFixed(1)} kg</span>
+                    <span>${(estimated1RM * (item.pct / 100)).toFixed(1)} kg</span>
                 </div>
             `).join('');
         }
@@ -174,6 +148,7 @@
         function toggleMirror() {
             isMirrorOpen = !isMirrorOpen;
             mirrorText.classList.toggle('hidden', !isMirrorOpen);
+            document.getElementById('mirrorButton').setAttribute('aria-expanded', String(isMirrorOpen));
             mirrorArrow.style.transform = isMirrorOpen ? 'rotate(180deg)' : 'rotate(0deg)';
         }
 
