@@ -49,12 +49,13 @@
 
       <section id="resultsContainer" class="results hidden" aria-label="Resultados">
         <div class="estimate" aria-live="polite">
-          <p class="kicker">02 / Tu 1RM estimado</p>
+          <p class="kicker" id="estimateLabel">02 / Tu 1RM estimado</p>
           <p class="estimate-value"><span id="oneRMValue">0</span><span class="estimate-unit">kg</span></p>
-          <div class="formula-values">
+          <div class="formula-values" id="formulaValues">
             <span id="epleyValue">Epley: 0kg</span>
             <span id="brzyckiValue">Brzycki: 0kg</span>
           </div>
+          <p class="formula-values hidden" id="singleRepNote">Una repetición registrada, sin aplicar fórmulas.</p>
         </div>
 
         <section class="panel zones" aria-labelledby="zonesTitle">
@@ -62,7 +63,7 @@
             <span class="kicker" aria-hidden="true">03</span>
             <h2 id="zonesTitle">Zonas de carga</h2>
           </div>
-          <p class="hint">Porcentaje de tu 1RM y peso orientativo.</p>
+          <p class="hint" id="zonesHint">Porcentaje de tu 1RM y peso orientativo.</p>
           <div id="percentagesTable"></div>
         </section>
 
@@ -85,6 +86,10 @@
         const resultsContainer = document.getElementById('resultsContainer');
         const placeholder = document.getElementById('placeholder');
         const oneRMValue = document.getElementById('oneRMValue');
+        const estimateLabel = document.getElementById('estimateLabel');
+        const formulaValues = document.getElementById('formulaValues');
+        const singleRepNote = document.getElementById('singleRepNote');
+        const zonesHint = document.getElementById('zonesHint');
         const epleyValue = document.getElementById('epleyValue');
         const brzyckiValue = document.getElementById('brzyckiValue');
         const mirrorText = document.getElementById('mirrorText');
@@ -95,7 +100,7 @@
 
         function getBrutalHonesty(reps) {
             const r = parseInt(reps);
-            if (r === 1) return "Un verdadero guerrero. Datos reales, sin estimaciones. Ahora ve por 2.5kg más.";
+            if (r === 1) return "Una repetición hecha, no estimada. Usamos ese peso como referencia; no tiene por qué ser tu máximo.";
             if (r > 1 && r <= 5) return "Rango de fuerza sólido. Estas estimaciones son bastante fiables.";
             if (r > 5 && r <= 10) return "Hipertrofia. Útil, pero tu 1RM real podría ser menor debido a la fatiga acumulada.";
             if (r > 10 && r <= 15) return "Estás rozando el cardio. Calcula tu 1RM con menos repeticiones si quieres precisión real.";
@@ -124,11 +129,11 @@
             if (weightInvalid) return resetResult('Introduce un peso mayor que cero.');
             if (!weightInput.value || !repsInput.value) return resetResult();
 
-            // Formulas
-            const epley = w * (1 + r / 30);
-            const brzycki = w * (36 / (37 - r));
-            const estimated1RM = (epley + brzycki) / 2;
-            if (!Number.isFinite(estimated1RM)) {
+            const singleRep = r === 1;
+            const epley = singleRep ? null : w * (1 + r / 30);
+            const brzycki = singleRep ? null : w * (36 / (37 - r));
+            const referenceWeight = singleRep ? w : (epley + brzycki) / 2;
+            if (!Number.isFinite(referenceWeight)) {
                 weightInput.setAttribute('aria-invalid', 'true');
                 return resetResult('Ese peso es demasiado alto. Introduce uno menor.');
             }
@@ -138,9 +143,16 @@
             placeholder.classList.add('hidden');
 
             // Update UI
-            oneRMValue.innerText = Math.round(estimated1RM);
-            epleyValue.innerText = `Epley: ${Math.round(epley)}kg`;
-            brzyckiValue.innerText = `Brzycki: ${Math.round(brzycki)}kg`;
+            estimateLabel.textContent = singleRep ? '02 / Peso levantado' : '02 / Tu 1RM estimado';
+            oneRMValue.textContent = singleRep ? String(w).replace('.', ',') : Math.round(referenceWeight);
+            formulaValues.classList.toggle('hidden', singleRep);
+            singleRepNote.classList.toggle('hidden', !singleRep);
+            zonesHint.textContent = singleRep ? 'Porcentaje del peso levantado y carga orientativa.' :
+                'Porcentaje de tu 1RM y peso orientativo.';
+            if (!singleRep) {
+                epleyValue.innerText = `Epley: ${Math.round(epley)}kg`;
+                brzyckiValue.innerText = `Brzycki: ${Math.round(brzycki)}kg`;
+            }
             mirrorText.innerText = `"${getBrutalHonesty(r)}"`;
 
             // Percentages Table
@@ -159,7 +171,7 @@
                         <span>${item.pct}%</span>
                         <span>~${item.reps} reps</span>
                     </div>
-                    <span>${(estimated1RM * (item.pct / 100)).toFixed(1)} kg</span>
+                    <span>${(referenceWeight * (item.pct / 100)).toFixed(1)} kg</span>
                 </div>
             `).join('');
         }
