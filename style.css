@@ -31,8 +31,14 @@ h1, h2, p { margin: 0; }
 .field input { min-width: 0; width: 100%; padding: .55rem .35rem .55rem .58rem; border: 0; outline: 0; background: transparent; color: var(--ink); font: 800 clamp(1.25rem, 6vw, 1.58rem)/1.2 system-ui, sans-serif; appearance: textfield; }
 .field input::-webkit-outer-spin-button, .field input::-webkit-inner-spin-button { appearance: none; margin: 0; }
 .field input::placeholder { color: #a19892; opacity: 1; }
+.field-error-icon { display: none; flex: 0 0 1.05rem; width: 1.05rem; height: 1.05rem; margin-inline-end: .48rem; }
+.field:has(input[aria-invalid="true"]) { border-color: #ff6b76; outline: 1px solid #ff6b766b; }
+.field input[aria-invalid="true"], .field:has(input[aria-invalid="true"]) .field-error-icon { color: #ff828c; }
+.field:has(input[aria-invalid="true"]) .field-error-icon { display: block; }
 .field > span { padding-right: .55rem; color: var(--muted); font-size: .7rem; }
 .input-panel .hint { margin-top: .52rem; }
+.input-error { margin-top: .35rem; color: #ff828c; font-size: .85rem; line-height: 1.4; }
+.input-error:empty { margin: 0; }
 .empty { border-style: dashed; background: #171615; }
 .empty-value { color: var(--muted); font-size: 2.45rem; font-weight: 850; padding-block: .1rem; }
 .empty-value span { font-size: .95rem; }
