@@ -30,14 +30,14 @@
         <div class="fields">
           <label for="weightInput">
             <span>Peso levantado</span>
-            <span class="field"><input type="number" id="weightInput" inputmode="decimal" min="0" step="any" aria-describedby="inputHint inputError" placeholder="80"><span aria-hidden="true">kg</span></span>
+            <span class="field"><input type="number" id="weightInput" inputmode="decimal" min="0" step="any" aria-describedby="inputHint inputError" placeholder="80"><span aria-hidden="true">kg</span><svg class="field-error-icon" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10" cy="10" r="8"/><path d="M10 6v4.7m0 3h.01"/></svg></span>
           </label>
           <label for="repsInput">
             <span>Repeticiones</span>
-            <span class="field"><input type="number" id="repsInput" inputmode="numeric" min="1" max="10" step="1" aria-describedby="inputHint inputError" placeholder="5"><span aria-hidden="true">reps</span></span>
+            <span class="field"><input type="number" id="repsInput" inputmode="numeric" min="1" max="15" step="1" aria-describedby="inputHint inputError" placeholder="5"><span aria-hidden="true">reps</span><svg class="field-error-icon" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10" cy="10" r="8"/><path d="M10 6v4.7m0 3h.01"/></svg></span>
           </label>
         </div>
-        <p class="hint" id="inputHint">Introduce entre 1 y 10 repeticiones. El resultado se actualiza al escribir.</p>
+        <p class="hint" id="inputHint">Introduce entre 1 y 15 repeticiones. El resultado se actualiza al escribir.</p>
         <p class="input-error" id="inputError" role="status"></p>
       </section>
 
@@ -114,14 +114,14 @@
             const weightInvalid = weightInput.validity.badInput ||
                 (weightInput.value !== '' && (!Number.isFinite(w) || w <= 0));
             const repsInvalid = repsInput.validity.badInput ||
-                (repsInput.value !== '' && (!Number.isInteger(r) || r < 1 || r > 10));
+                (repsInput.value !== '' && (!Number.isInteger(r) || r < Number(repsInput.min) || r > Number(repsInput.max)));
 
             weightInput.removeAttribute('aria-invalid');
             repsInput.removeAttribute('aria-invalid');
             if (weightInvalid) weightInput.setAttribute('aria-invalid', 'true');
             if (repsInvalid) repsInput.setAttribute('aria-invalid', 'true');
+            if (repsInvalid) return resetResult('Solo se aceptan de 1 a 15 repeticiones (las fórmulas dejan de tener sentido con altas repeticiones).');
             if (weightInvalid) return resetResult('Introduce un peso mayor que cero.');
-            if (repsInvalid) return resetResult('Usa entre 1 y 10 repeticiones enteras para estimar el 1RM.');
             if (!weightInput.value || !repsInput.value) return resetResult();
 
             // Formulas
