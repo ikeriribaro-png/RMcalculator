@@ -33,6 +33,8 @@ h1, h2, p { margin: 0; }
 .field input::placeholder { color: #a19892; opacity: 1; }
 .field > span { padding-right: .55rem; color: var(--muted); font-size: .7rem; }
 .input-panel .hint { margin-top: .52rem; }
+.input-error { margin-top: .35rem; color: var(--warm); font-size: .85rem; line-height: 1.4; }
+.input-error:empty { margin: 0; }
 .empty { border-style: dashed; background: #171615; }
 .empty-value { color: var(--muted); font-size: 2.45rem; font-weight: 850; padding-block: .1rem; }
 .empty-value span { font-size: .95rem; }

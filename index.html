@@ -30,14 +30,15 @@
         <div class="fields">
           <label for="weightInput">
             <span>Peso levantado</span>
-            <span class="field"><input type="number" id="weightInput" inputmode="decimal" step="any" placeholder="80"><span aria-hidden="true">kg</span></span>
+            <span class="field"><input type="number" id="weightInput" inputmode="decimal" min="0" step="any" aria-describedby="inputHint inputError" placeholder="80"><span aria-hidden="true">kg</span></span>
           </label>
           <label for="repsInput">
             <span>Repeticiones</span>
-            <span class="field"><input type="number" id="repsInput" inputmode="numeric" step="1" placeholder="5"><span aria-hidden="true">reps</span></span>
+            <span class="field"><input type="number" id="repsInput" inputmode="numeric" min="1" max="10" step="1" aria-describedby="inputHint inputError" placeholder="5"><span aria-hidden="true">reps</span></span>
           </label>
         </div>
-        <p class="hint">El resultado se actualiza al escribir.</p>
+        <p class="hint" id="inputHint">Introduce entre 1 y 10 repeticiones. El resultado se actualiza al escribir.</p>
+        <p class="input-error" id="inputError" role="status"></p>
       </section>
 
       <section class="panel empty" id="placeholder" aria-label="Resultado pendiente">
@@ -80,6 +81,7 @@
     <script>
         const weightInput = document.getElementById('weightInput');
         const repsInput = document.getElementById('repsInput');
+        const inputError = document.getElementById('inputError');
         const resultsContainer = document.getElementById('resultsContainer');
         const placeholder = document.getElementById('placeholder');
         const oneRMValue = document.getElementById('oneRMValue');
@@ -100,23 +102,40 @@
             return "¿Por qué estás haciendo tantas repeticiones? Si puedes hacer más de 15, el peso es insignificante para calcular fuerza máxima.";
         }
 
+        function resetResult(message = '') {
+            inputError.textContent = message;
+            resultsContainer.classList.add('hidden');
+            placeholder.classList.toggle('hidden', Boolean(message));
+        }
+
         function calculate() {
-            const w = parseFloat(weightInput.value);
-            const r = parseInt(repsInput.value);
+            const w = weightInput.valueAsNumber;
+            const r = repsInput.valueAsNumber;
+            const weightInvalid = weightInput.validity.badInput ||
+                (weightInput.value !== '' && (!Number.isFinite(w) || w <= 0));
+            const repsInvalid = repsInput.validity.badInput ||
+                (repsInput.value !== '' && (!Number.isInteger(r) || r < 1 || r > 10));
 
-            if (!w || !r || r <= 0) {
-                resultsContainer.classList.add('hidden');
-                placeholder.classList.remove('hidden');
-                return;
-            }
-
-            resultsContainer.classList.remove('hidden');
-            placeholder.classList.add('hidden');
+            weightInput.removeAttribute('aria-invalid');
+            repsInput.removeAttribute('aria-invalid');
+            if (weightInvalid) weightInput.setAttribute('aria-invalid', 'true');
+            if (repsInvalid) repsInput.setAttribute('aria-invalid', 'true');
+            if (weightInvalid) return resetResult('Introduce un peso mayor que cero.');
+            if (repsInvalid) return resetResult('Usa entre 1 y 10 repeticiones enteras para estimar el 1RM.');
+            if (!weightInput.value || !repsInput.value) return resetResult();
 
             // Formulas
             const epley = w * (1 + r / 30);
             const brzycki = w * (36 / (37 - r));
             const estimated1RM = (epley + brzycki) / 2;
+            if (!Number.isFinite(estimated1RM)) {
+                weightInput.setAttribute('aria-invalid', 'true');
+                return resetResult('Ese peso es demasiado alto. Introduce uno menor.');
+            }
+
+            inputError.textContent = '';
+            resultsContainer.classList.remove('hidden');
+            placeholder.classList.add('hidden');
 
             // Update UI
             oneRMValue.innerText = Math.round(estimated1RM);
